@@ -1,534 +1,631 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Descrição das Divergências - Ananindeua</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descrição das Divergências - Ananindeua</title>
 
-  <style>
-    :root {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-    }
+<style>
+:root{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+}
+body{
+  margin:0;
+  background:#fff;
+  color:#000;
+}
 
-    /* Centralização e layout responsivo */
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      margin: 0;
-      padding: 40px 20px;
-      background: #f9fafb;
-      color: #0b1220;
-    }
+/* Conversor fixo (idêntico ao arquivo de referência) */
+#conversor-container{
+  position:fixed;
+  top:0;left:0;right:0;
+  background:#f9fafb;
+  border-bottom:1px solid #d1d5db;
+  z-index:10000;
+  padding:6px 10px 8px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.05);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
 
-    /* Contêiner principal */
-    .container {
-      width: 100%;
-      max-width: 1100px;
-      background: #fff;
-      border-radius: 10px;
-      padding: 30px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
+/* Caixas lado a lado */
+#conversor-container .content{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:12px;
+  justify-content:center;
+  max-width:1200px;
+  width:100%;
+}
 
-    h1 {
-      text-align: center;
-      font-size: 24px;
-      margin-bottom: 20px;
-      color: #111827;
-    }
+/* Entrada e saída */
+#input, #output{
+  flex:1;
+  min-width:450px;
+  max-width:580px;
+  height:40px;
+  border:1px solid #bbb;
+  border-radius:5px;
+  font-family:monospace;
+  font-size:13px;
+  box-sizing:border-box;
+  overflow-x:auto;
+  overflow-y:hidden;
+  display:flex;
+  align-items:center;
+  white-space:nowrap;
+  padding:6px 10px;
+}
 
-    p {
-      line-height: 1.6;
-      color: #1f2937;
-    }
+/* Cores distintas */
+#input{
+  background:#f3f4f6; /* cinza-claro */
+}
+#output{
+  background:#e8f5e9; /* verde-claro */
+}
 
-    /* Botão flutuante CC */
-    #floatCC {
-      position: fixed;
-      bottom: 25px;
-      right: 25px;
-      z-index: 9999;
-      width: 75px;
-      height: 75px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #2563eb; /* azul padrão */
-      color: #fff;
-      border: none;
-      border-radius: 50%;
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: background 0.2s, transform 0.2s;
-    }
+/* Botões do conversor */
+#conversor-container .buttons{
+  margin-top:6px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+#conversor-container button{
+  background:#111827;
+  color:#fff;
+  border:none;
+  padding:5px 10px;
+  border-radius:5px;
+  cursor:pointer;
+  font-size:12px;
+  transition:0.2s;
+}
+#conversor-container button.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
 
-    #floatCC:hover {
-      transform: scale(1.05);
-    }
+/* Status */
+#status{
+  font-size:12px;
+  color:#444;
+  margin-top:6px;
+  min-height:16px;
+}
 
-    /* Responsividade */
-    @media (max-width: 768px) {
-      .container {
-        padding: 20px;
-      }
-      #floatCC {
-        width: 65px;
-        height: 65px;
-        font-size: 18px;
-      }
-    }
-  </style>
+/* Espaço abaixo do conversor - será ajustado dinamicamente */
+#below-space{width:100%;}
+
+/* Conteúdo principal */
+#divergencias-container{
+  max-width:1100px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+  padding-top: 120px; /* fallback se JS não ajustar */
+}
+
+/* Estilo do conteúdo (mantido visual limpo e oficial) */
+.container-inner { max-width: 1100px; margin: 0 auto; }
+h1 { text-align:center; text-transform:uppercase; font-weight:700; margin: 0 0 12px 0; }
+hr.main { border:none; border-top:1px solid #ccc; width:60%; margin:12px auto 22px auto; }
+h2, h3 { color:#000; font-weight:700; margin-top:20px; }
+h2 { font-size:1.05rem; text-transform:uppercase; }
+p { color:#000; text-align:justify; margin:10px 0; }
+ul { margin:8px 0 16px 20px; color:#000; }
+li { margin:6px 0; color:#000; }
+
+/* Botões copiar estilo igual ao modelo anterior (azul discreto) */
+.copy-btn {
+  background: #007BFF;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  margin-left: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.copy-btn.copied { background: #28a745; }
+</style>
 </head>
-
 <body>
-  <div class="container">
-    <h1>DESCRIÇÃO DOS PARÂMETROS E DIVERGÊNCIAS – ANANINDEUA - PA</h1>
-<hr class="main">
 
-<p><strong>Observação para todos:</strong><br>
-Na quadra em que o colaborador estiver fazendo a análise/vínculo, é de responsabilidade do usuário conferir os desenhos antes de começar o vínculo, homologação e atividade extra. Observar quadras, lotes, construções, obliquidade/inclinação de lotes e construções. Lembrando que essa etapa de vínculo é definitiva; portanto, conferir toda a cartografia da quadra. Colocar SI – Sem Informação, para os lotes sem inscrição e consequentemente não vão ser vinculados; em seguida fazer a divergência de polígono de não mapeados / não localizados. QD SI para as quadras que não têm informações, deixar em branco. Não deixar polígonos de quadras e lotes sem nome. Por favor, não deixem passar erros; concentrem-se na análise e na fotointerpretação individual. Vocês estão sendo avaliados o tempo todo; se o colaborador persistir nos erros cartográficos/vínculos, o mesmo será transferido para sala de treinamento. Faça certo para não ter que fazer retrabalhos.</p>
+<!-- Conversor fixo (exatamente como no arquivo Ituiutaba) -->
+<div id="conversor-container" role="region" aria-label="Conversor de Coordenadas">
+  <div class="content">
+    <textarea id="input" placeholder="Cole suas coordenadas aqui..." aria-label="Entrada de coordenadas"></textarea>
+    <div id="output" aria-live="polite" role="status"></div>
+  </div>
 
-<p><strong>Lote vago:</strong> quando o lote for vago, responder atividade extra referente a lote vago, incluindo a publicidade.</p>
+  <div class="buttons">
+    <button id="pasteBtn" class="secondary" type="button">Colar</button>
+    <button id="copyBtn" class="secondary" type="button">Copiar</button>
+    <button id="clearBtn" class="secondary" type="button">Limpar</button>
+  </div>
 
-<p>Na dúvida, pergunte.<br>
-Bom trabalho a todos.</p>
-
-<h2>PARÂMETROS PARA CARTOGRAFIA</h2>
-<p>As quadras serão cartografadas em cima do lote.</p>
-
-<p><strong>ELEMENTOS A SEREM CONSIDERADOS COMO ÁREA CONSTRUÍDA</strong></p>
-<ul>
-  <li>Avanços na construção que excedam área do lote;</li>
-  <li>Coberturas em telha metálica;</li>
-  <li>Silos de armazéns — na dúvida, pergunte;</li>
-</ul>
-
-<p><strong>ELEMENTOS A NÃO SEREM CONSIDERADOS COMO ÁREA CONSTRUÍDA</strong></p>
-<ul>
-  <li>Tendas, lonas e toldos com estrutura fixa;</li>
-  <li>Quiosque e banca de revistas;</li>
-  <li>Caixas de água;</li>
-  <li>Construção em contêiner;</li>
-  <li>Teto de vidro;</li>
-  <li>Placa fotovoltaica;</li>
-  <li>Construções sustentadas por colunas de madeira ou outro tipo de material, abertas nas laterais e na frente — não são para aferir, mas podem ser desenhadas. Através do mapeamento móvel essa análise é feita. Só serão lançadas construções sustentadas por alvenaria (tijolo e concreto). Se o muro for alto e não for possível analisar a construção, poderá fazer normalmente.</li>
-</ul>
-
-<!-- Continuação: Bloco 2 virá em seguida -->
-<h2>1. AUMENTO DE ÁREA EDIFICADA</h2>
-
-<p>Área edificada aferida com aumento de 00,00 m² em relação à área declarada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>O imóvel não consta área edificada declarada, porém aferiu-se 00,00 m².
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Acima de 10% da área declarada</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-  <li>Quando não estiver declarado</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>2. DIVERGÊNCIA NA ÁREA DO LOTE</h2>
-
-<p>Área do lote aferida reduzida 00,00 m² em relação à área declarada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Área do lote aferida com aumento de 00,00 m² em relação à área declarada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta área do lote declarada no banco de dados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Área declarada do lote possivelmente foi realizada de forma equivocada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Diferença de 10%, a mais ou a menos:</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>3. REDUÇÃO DE ÁREA EDIFICADA</h2>
-
-<p>Área edificada aferida reduzida 00,00 m² em relação à área declarada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>O lote consta área de edificação declarada, porém se encontra vazio. (Analisar
-pelo a linha do tempo Google Earth).
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>Maior que 20m² de diferença</li>
-  <li>Preencher atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Não aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>4. IMPOSSÍVEL IDENTIFICAÇÃO DE PAVIMENTO</h2>
-
-<p>Não foi possível identificar a quantidade de pavimento através da foto frontal e
-não constam informações atualizadas no mapa de referência/BCI que condizem
-com a edificação atual.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher quase toda atividade extra, exceto as perguntas referentes aos pisos (Possui mais de um piso, Quantidade de Piso, É Fracionado)</li>
-  <li>Fazer divergência</li>
-  <li>Selecionar construção (manter ID)</li>
-  <li>Não aferir</li>
-  <li>Não homologar</li>
-</ul>
-
-<h2>5. IMPOSSÍVEL IDENTIFICAÇÃO DE UNIDADE</h2>
-
-<p>Não foi possível identificar as unidades, pois não constam informações suficientes no croqui no mapa de referência/BIC.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não foi possível identificar as unidades, através do BIC.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher a atividade extra do lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
-  <li>Fazer divergência</li>
-  <li>Não selecionar o ID da construção</li>
-  <li>Não aferir</li>
-  <li>Não homologar</li>
-</ul>
-
-<p>Lançar edículas para 1ª unidade (Pode tentar identificar as unidades por área construída/declarada, analisar)</p>
-<h2>6. IMÓVEL EM CONSTRUÇÃO</h2>
-
-<p>Construção em andamento.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Construção em andamento (ampliação).
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Construção aparentemente paralisada.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Construção em reforma.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Na ortofoto foi identificada uma ampliação na edificação e por não constar na
-foto frontal, não é possível verificar a situação atual.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Através do Google Earth, foi identificada uma nova construção onde não é
-possível cartografar.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<p><strong>ATENÇÃO:</strong> Caso a construção esteja com uma parte habitável e outra em construção, poderá aferir e homologar a habitável. Em caso de redução de área devido à construção em andamento, não aferir e homologar.</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
-  <li>Fazer divergência</li>
-  <li>Selecionar apenas o ID da construção habitável</li>
-  <li>Não aferir (exceto quando tem construção habitável)</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>7. POSSÍVEL DEMOLIÇÃO</h2>
-
-<p>Possível demolição devido à ausência de área construída conforme foi declarado.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Através da foto frontal, identificou-se que o imóvel está em processo de demolição.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<p><strong>ATENÇÃO:</strong> Verificar no Google Earth se a construção foi realmente demolida, analisando se existiu anteriormente. Caso tenha uma construção habitável, não será feita divergência de demolição e responderá de acordo com a situação do imóvel, aferindo a sobra da construção.</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
-  <li>Fazer divergência</li>
-  <li>Não selecionar ID de área construída</li>
-  <li>Não aferir. (Caso o imóvel se encontre vazio, poderá aferir e responder atividade extra igual de lote vago)</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>8. EDIFICAÇÃO ENTRE LOTES</h2>
-
-<p>A edificação ocupa os lotes A e B, onde ambos pertencem ao mesmo proprietário.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>A edificação ocupa os lotes A e B, os quais são de proprietários diferentes.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>A edificação ocupa os lotes A e B, quando ambos ou um não existem proprietários.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>A edificação ocupa os lotes A e B.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>(Mesmo proprietário)</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Dividir a construção ao meio e lançar para cada lote</li>
-  <li>Aferir</li>
-  <li>Não homologar</li>
-  <li>Não unificar os lotes quando for do mesmo proprietário</li>
-  <li>(Proprietário diferente)</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Dividir a construção ao meio e lançar para cada lote</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>9. REMEMBRAMENTO / DESMEMBRAMENTO DE LOTE</h2>
-
-<p>Possivelmente o lote foi desmembrado em lote A e B, pois possui registros para ambos no banco de dados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>De acordo com a realidade o lote A foi desmembrado, porém no banco de dados há registro apenas para um lote.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Possivelmente o lote foi desmembrado, pois possui mais de um registro para essa área.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Possivelmente os lotes A e B foram remembrados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<p><strong>ATENÇÃO:</strong> Nas situações onde há uma área com sequência de lotes que não foram desmembrados ou remembrados, mas não é possível fazer a divisão deles, colocar como Verificação in loco.</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
-  <li>Fazer divergência</li>
-  <li>Não selecionar ID da construção</li>
-  <li>Não aferir</li>
-  <li>Não homologar</li>
-</ul>
-<h2>10. DIVERGÊNCIA NA FOTO FRONTAL</h2>
-
-<p>Impossível visualização do imóvel devido à obstrução da foto frontal.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Trecho sem mapeamento móvel.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Não colocar foto, fazer atividade extra analisando a imagem aérea e o que der para ver na foto frontal mais próxima</li>
-  <li>Passar o Trajeto SMM na rua caso não tenha mapeamento móvel</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>11. DIVERGÊNCIA CADASTRAL</h2>
-
-<p>Divergência de bairro do imóvel entre o cadastrado no banco de dados e o cartografado.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Divergência de número de quadra do imóvel entre a cadastrada no banco de dados e o cartografado.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Divergência de número do lote entre o cadastrado no banco de dados e o do mapa de referência.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Divergência de logradouro do imóvel entre o cadastrado no banco de dados e o cartografado.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Divergência do número predial do imóvel entre o cadastrado no banco de dados e o obtido na foto frontal.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta Bic para o imóvel.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta o nome do bairro no cadastro.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta o logradouro do imóvel no banco de dados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta o número predial no cadastro e nem no Bic.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não consta o proprietário do imóvel no banco de dados, ou está diferente com o Bic, ou não tem proprietário no Bic, ou não tem no Bic e no banco de dados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>O número do distrito do Bic é diferente do cadastro, ou não tem.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>A inscrição do banco de dados com o Bic está diferente.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>O número de lote do Bic é diferente do número de lote do banco de dados.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>12. DIVERGÊNCIA NA BASE CARTOGRÁFICA</h2>
-
-<p>O lote cartografado de acordo com o mapa de referência está invadindo parte do logradouro.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>O lote cartografado de acordo com o mapa de referência não corresponde com situação atual.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Vincular</li>
-  <li>Preencher toda atividade extra</li>
-  <li>Fazer divergência</li>
-  <li>Aferir</li>
-  <li>Homologar</li>
-</ul>
-
-<h2>13. VERIFICAÇÃO IN LOCO</h2>
-
-<p>Possível invasão por haver edificações residenciais em área do município.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>De acordo com as informações do mapa de referência/BCI, a área construída ultrapassa os limites do lote, ocasionando uma invasão.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>A quantidade de registros ativos para o imóvel não é compatível com a quantidade de pavimentos identificado através da foto frontal.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não é possível identificar se há edificação no lote devido à presença de árvores.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Verificar as dimensões da edificação, pois devido à presença de árvores, não é possível identificá-la com precisão.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Verificar as dimensões da edificação, pois devido à presença de erro na ortofoto, não foi possível identificá-la com precisão.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Verificar as dimensões da edificação, pois devido à presença de sombra na ortofoto, não foi possível identificá-la com precisão.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não foi possível delimitar o lote com precisão, pois não constam informações nos mapas de referência.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não foi possível delimitar os lotes com precisão, pois de acordo com o mapa de referência/BIC não correspondem com a situação atual.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<ul>
-  <li>No vincular cadastro</li>
-  <li>Preencher atividade extra do lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
-  <li>Fazer divergência</li>
-  <li>Não selecionar ID da construção</li>
-  <li>Não aferir</li>
-  <li>Não homologar</li>
-</ul>
-
-<h2>14. IMÓVEL NÃO MAPEADO / NÃO LOCALIZADO</h2>
-
-<p>Não foi possível identificar o lote devido à falta de informações no mapa de referência.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-<p>Não possui cadastro para o lote A ou SR no banco de dados. CCI de referência do lote vinculado mais próximo.
-  <button class="copy-btn" onclick="copyText(this)">Copiar</button>
-</p>
-
-<br><br>
-<hr class="main">
-
+  <div id="status" aria-hidden="false"></div>
 </div>
 
+<!-- Espaço reservado abaixo do conversor; JS ajusta margem -->
+<div id="below-space"></div>
+
+<!-- Conteúdo das divergências (texto de Ananindeua) -->
+<div id="divergencias-container">
+  <div class="container-inner">
+<h1>DESCRIÇÃO DOS PARÂMETROS E AS DIVERGÊNCIAS – ANANINDEUA</h1>
+    <hr class="main">
+
+    <p><strong>Observação para todos:</strong><br>
+    Na quadra em que o colaborador estiver fazendo a análise/vínculo, é de responsabilidade do usuário conferir os desenhos antes de começar o vínculo, homologação e atividade extra. Observar quadras, lotes, construções, obliquidade / inclinação de lotes e construções. Lembrando que essa etapa de vínculo é definitiva, por tanto, conferir toda a cartografia da quadra. Colocar SI – Sem Informação, para os lotes sem inscrição e consequentemente não vai ser vinculado, e, em seguida fazer a divergência de polígono de não mapeados / não localizados. QD SI para as quadras que não tem informações, em branco. Não deixar polígonos de quadras e lotes sem nome. Por favor não deixem passar erros, concentrem se na (análise) na fotointerpretação individual. Vocês estão sendo avaliados o tempo todo, se o colaborador persistir nos erros cartográficos/vínculos, o mesmo será transferido para sala de treinamento. Faça certo para não ter que fazer retrabalhos.</p>
+
+    <p><strong>Lote vago:</strong> quando o lote for vago, responder atividade extra referente a lote vago, incluindo a publicidade. Na dúvida pergunte. Bom trabalho a todos.</p>
+
+    <h2>PARÂMETROS PARA CARTOGRAFIA</h2>
+    <p>As quadras serão cartografadas em cima do lote.</p>
+
+    <h3>ELEMENTOS A SEREM CONSIDERADOS COMO ÁREA CONSTRUÍDA</h3>
+    <ul>
+      <li>Avanços na construção que excedam área do lote</li>
+      <li>Coberturas em telha metálica</li>
+      <li>Silos de armazéns, na dúvida pergunte</li>
+    </ul>
+
+    <h3>ELEMENTOS A NÃO SEREM CONSIDERADOS COMO ÁREA CONSTRUÍDA</h3>
+    <ul>
+      <li>Tendas, lonas e toldos com estrutura fixa</li>
+      <li>Quiosque e banca de revistas</li>
+      <li>Caixas de água</li>
+      <li>Construção de contêiner</li>
+      <li>Teto de vidro</li>
+      <li>Placa fotovoltaica</li>
+      <li>Construções sustentadas por colunas de madeira e ou outro tipo de material, e que é aberto nas laterais e na frente, não é para aferir, mas pode deixar desenhado. Através do mapeamento móvel essa análise é feita. Só vai lançar construções sustentadas por alvenaria (tijolo e concreto). Se o muro for alto e não conseguir analisar a construção, poderá fazer normalmente.</li>
+    </ul>
+
+    <h2>1. AUMENTO DE ÁREA EDIFICADA</h2>
+    <p>Área edificada aferida com aumento de 00,00 m² em relação à área declarada.
+      <button class="copy-btn" data-text="Área edificada aferida com aumento de 00,00 m² em relação à área declarada.">Copiar</button>
+    </p>
+    <p>O imóvel não consta área edificada declarada, porém aferiu-se 00,00 m².
+      <button class="copy-btn" data-text="O imóvel não consta área edificada declarada, porém aferiu-se 00,00 m².">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Acima de 10% da área declarada</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+      <li>Quando não estiver declarado</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>2. DIVERGÊNCIA NA ÁREA DO LOTE</h2>
+    <p>Área do lote aferida reduzida 00,00 m² em relação à área declarada.
+      <button class="copy-btn" data-text="Área do lote aferida reduzida 00,00 m² em relação à área declarada.">Copiar</button>
+    </p>
+    <p>Área do lote aferida com aumento de 00,00 m² em relação à área declarada.
+      <button class="copy-btn" data-text="Área do lote aferida com aumento de 00,00 m² em relação à área declarada.">Copiar</button>
+    </p>
+    <p>Não consta área do lote declarada no banco de dados.
+      <button class="copy-btn" data-text="Não consta área do lote declarada no banco de dados.">Copiar</button>
+    </p>
+    <p>Área declarada do lote possivelmente foi realizada de forma equivocada.
+      <button class="copy-btn" data-text="Área declarada do lote possivelmente foi realizada de forma equivocada.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+     
+      <li>Diferença de 10%, a mais ou a menos:</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>3. REDUÇÃO DE ÁREA EDIFICADA</h2>
+    <p>Área edificada aferida reduzida 00,00 m² em relação à área declarada.
+      <button class="copy-btn" data-text="Área edificada aferida reduzida 00,00 m² em relação à área declarada.">Copiar</button>
+    </p>
+    <p>O lote consta área de edificação declarada, porém se encontra vazio. (Analisar pelo a linha do tempo Google Earth).
+      <button class="copy-btn" data-text="O lote consta área de edificação declarada, porém se encontra vazio. (Analisar pelo a linha do tempo Google Earth).">Copiar</button>
+    </p>
+
+    <ul>
+      <li>Maior que 20m² de diferença</li>
+      <li>Preencher atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Não aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>4. IMPOSSÍVEL IDENTIFICAÇÃO DE PAVIMENTO</h2>
+    <p>Não foi possível identificar a quantidade de pavimento através da foto frontal e não constam informações atualizadas no mapa de referência/BCI que condizem com a edificação atual.
+      <button class="copy-btn" data-text="Não foi possível identificar a quantidade de pavimento através da foto frontal e não constam informações atualizadas no mapa de referência/BCI que condizem com a edificação atual.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>   
+      <li>Preencher quase toda atividade extra, exceto as perguntas referente aos pisos (Possui mais de um piso, Quantidade de Piso, É Fracionado)</li>
+      <li>Fazer divergência</li>
+      <li>Selecionar construção (manter ID)</li>
+      <li>Não aferir</li>
+      <li>Não homologar</li>
+    </ul>
+
+    <h2>5. IMPOSSÍVEL IDENTIFICAÇÃO DE UNIDADE</h2>
+    <p>Não foi possível identificar as unidades, pois não constam informações suficientes no croqui no mapa de referência/BIC.
+      <button class="copy-btn" data-text="Não foi possível identificar as unidades, pois não constam informações suficientes no croqui no mapa de referência/BIC.">Copiar</button>
+    </p>
+    <p>Não foi possível identificar as unidades, através do BIC.
+      <button class="copy-btn" data-text="Não foi possível identificar as unidades, através do BIC.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher a atividade extra do lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
+      <li>Fazer divergência</li>
+      <li>Não selecionar o ID da construção</li>
+      <li>Não aferir</li>
+      <li>Não homologar</li>
+    </ul>
+
+    <p>Lançar edículas para 1ª unidade (Pode tentar identificar as unidades por área construída/declarada, analisar)</p>
+
+    <h2>6. IMÓVEL EM CONSTRUÇÃO</h2>
+    <p>Construção em andamento.
+      <button class="copy-btn" data-text="Construção em andamento.">Copiar</button>
+    </p>
+    <p>Construção em andamento (ampliação).
+      <button class="copy-btn" data-text="Construção em andamento (ampliação).">Copiar</button>
+    </p>
+    <p>Construção aparentemente paralisada.
+      <button class="copy-btn" data-text="Construção aparentemente paralisada.">Copiar</button>
+    </p>
+    <p>Construção em reforma.
+      <button class="copy-btn" data-text="Construção em reforma.">Copiar</button>
+    </p>
+    <p>Na ortofoto foi identificada uma ampliação na edificação e por não constar na foto frontal, não é possível verificar a situação atual.
+      <button class="copy-btn" data-text="Na ortofoto foi identificada uma ampliação na edificação e por não constar na foto frontal, não é possível verificar a situação atual.">Copiar</button>
+    </p>
+    <p>Através do Google Earth, foi identificada uma nova construção onde não é possível cartografar.
+      <button class="copy-btn" data-text="Através do Google Earth, foi identificada uma nova construção onde não é possível cartografar.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
+      <li>Fazer divergência</li>
+      <li>Selecionar apenas o ID da construção habitável</li>
+      <li>Não aferir (exceto quando tem construção habitável)</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>7. POSSÍVEL DEMOLIÇÃO</h2>
+    <p>Possível demolição devido à ausência de área construída conforme foi declarado.
+      <button class="copy-btn" data-text="Possível demolição devido à ausência de área construída conforme foi declarado.">Copiar</button>
+    </p>
+    <p>Através da foto frontal, identificou-se que o imóvel está em processo de demolição.
+      <button class="copy-btn" data-text="Através da foto frontal, identificou-se que o imóvel está em processo de demolição.">Copiar</button>
+    </p>
+
+    <p><strong>ATENÇÃO:</strong> Verificar no Google Earth se a construção foi realmente demolida, analisando se existiu anteriormente. Caso tenha uma construção habitável, não será feita divergência de demolição e responderá de acordo com a situação do imóvel, aferindo a sobra da construção.</p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
+      <li>Fazer divergência</li>
+      <li>Não selecionar ID de área construída</li>
+      <li>Não aferir. (Caso o imóvel se encontre vazio, poderá aferir e responder atividade extra igual de lote vago)</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>8. EDIFICAÇÃO ENTRE LOTES</h2>
+    <p>A edificação ocupa os lotes A e B, onde ambos pertencem ao mesmo proprietário.
+      <button class="copy-btn" data-text="A edificação ocupa os lotes A e B, onde ambos pertencem ao mesmo proprietário.">Copiar</button>
+    </p>
+    <p>A edificação ocupa os lotes A e B, os quais são de proprietários diferentes.
+      <button class="copy-btn" data-text="A edificação ocupa os lotes A e B, os quais são de proprietários diferentes.">Copiar</button>
+    </p>
+    <p>A edificação ocupa os lotes A e B, quando ambos ou um não existem proprietários
+      <button class="copy-btn" data-text="A edificação ocupa os lotes A e B, quando ambos ou um não existem proprietários">Copiar</button>
+    </p>
+    <p>A edificação ocupa os lotes A e B.
+      <button class="copy-btn" data-text="A edificação ocupa os lotes A e B.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>(Mesmo proprietário)</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Dividir a construção ao meio e lançar para cada lote.</li>
+      <li>Aferir</li>
+      <li>Não Homologar.</li>
+      <li>Não unificar os lotes quando for do mesmo proprietário.</li>
+      <li>(Proprietário diferente)</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Dividir a construção ao meio e lançar para cada lote.</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>9. REMEMBRAMENTO / DESMEMBRAMENTO DE LOTE</h2>
+    <p>Possivelmente o lote foi desmembrado em lote A e B, pois possui registros para ambos no banco de dados.
+      <button class="copy-btn" data-text="Possivelmente o lote foi desmembrado em lote A e B, pois possui registros para ambos no banco de dados.">Copiar</button>
+    </p>
+    <p>De acordo com a realidade o lote A foi desmembrado, porém no banco de dados há registro apenas para um lote.
+      <button class="copy-btn" data-text="De acordo com a realidade o lote A foi desmembrado, porém no banco de dados há registro apenas para um lote.">Copiar</button>
+    </p>
+    <p>Possivelmente o lote foi desmembrado, pois possui mais de um registro para essa área.
+      <button class="copy-btn" data-text="Possivelmente o lote foi desmembrado, pois possui mais de um registro para essa área.">Copiar</button>
+    </p>
+    <p>Possivelmente os lotes A e B foram remembrados.
+      <button class="copy-btn" data-text="Possivelmente os lotes A e B foram remembrados.">Copiar</button>
+    </p>
+
+    <p><strong>ATENÇÃO:</strong> Nas situações onde há uma área com sequência de lotes que não foram desmembrados ou remembrados, mas não é possível fazer a divisão deles, colocar como Verificação in loco.</p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher atividade extra referente ao lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
+      <li>Fazer divergência</li>
+      <li>Não selecionar ID da construção</li>
+      <li>Não aferir</li>
+      <li>Não Homologar</li>
+    </ul>
+
+    <h2>10. DIVERGÊNCIA NA FOTO FRONTAL</h2>
+    <p>Impossível visualização do imóvel devido à obstrução da foto frontal.
+      <button class="copy-btn" data-text="Impossível visualização do imóvel devido à obstrução da foto frontal.">Copiar</button>
+    </p>
+    <p>Trecho sem mapeamento móvel.
+      <button class="copy-btn" data-text="Trecho sem mapeamento móvel.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Não colocar foto, fazer atividade extra analisando a imagem aérea, e o que der para ver na foto frontal mais próxima.</li>
+      <li>Passar o Trajeto SMM na rua caso não tenha mapeamento móvel</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>11. DIVERGÊNCIA CADASTRAL</h2>
+    <p>Divergência de bairro do imóvel entre o cadastrado no banco de dados e o cartografado.
+      <button class="copy-btn" data-text="Divergência de bairro do imóvel entre o cadastrado no banco de dados e o cartografado.">Copiar</button>
+    </p>
+    <p>Divergência de número de quadra do imóvel entre a cadastrada no banco de dados e o cartografado.
+      <button class="copy-btn" data-text="Divergência de número de quadra do imóvel entre a cadastrada no banco de dados e o cartografado.">Copiar</button>
+    </p>
+    <p>Divergência de número do lote entre o cadastrado no banco de dados e o do mapa de referência.
+      <button class="copy-btn" data-text="Divergência de número do lote entre o cadastrado no banco de dados e o do mapa de referência.">Copiar</button>
+    </p>
+    <p>Divergência de logradouro do imóvel entre o cadastrado no banco de dados e o cartografado.
+      <button class="copy-btn" data-text="Divergência de logradouro do imóvel entre o cadastrado no banco de dados e o cartografado.">Copiar</button>
+    </p>
+    <p>Divergência do número predial do imóvel entre o cadastrado no banco de dados e o obtido na foto frontal.
+      <button class="copy-btn" data-text="Divergência do número predial do imóvel entre o cadastrado no banco de dados e o obtido na foto frontal.">Copiar</button>
+    </p>
+    <p>Não consta Bic para o imóvel.
+      <button class="copy-btn" data-text="Não consta Bic para o imóvel.">Copiar</button>
+    </p>
+    <p>Não consta o nome do bairro no cadastro.
+      <button class="copy-btn" data-text="Não consta o nome do bairro no cadastro.">Copiar</button>
+    </p>
+    <p>Não consta o logradouro do imóvel no banco de dados.
+      <button class="copy-btn" data-text="Não consta o logradouro do imóvel no banco de dados.">Copiar</button>
+    </p>
+    <p>Não consta o número predial no cadastro e nem no Bic.
+      <button class="copy-btn" data-text="Não consta o número predial no cadastro e nem no Bic.">Copiar</button>
+    </p>
+    <p>Não consta o proprietário do imóvel no banco de dados, ou está diferente com o Bic, ou não tem proprietário no Bic, ou não tem no Bic e no banco de dados.
+      <button class="copy-btn" data-text="Não consta o proprietário do imóvel no banco de dados, ou está diferente com o Bic, ou não tem proprietário no Bic, ou não tem no Bic e no banco de dados.">Copiar</button>
+    </p>
+    <p>O número do distrito do Bic é diferente com do cadastro, ou não tem.
+      <button class="copy-btn" data-text="O número do distrito do Bic é diferente com do cadastro, ou não tem.">Copiar</button>
+    </p>
+    <p>A inscrição do banco de dados com o Bic está diferente.
+      <button class="copy-btn" data-text="A inscrição do banco de dados com o Bic está diferente.">Copiar</button>
+    </p>
+    <p>O número de lote do Bic é diferente com o número de lote do banco de dados.
+      <button class="copy-btn" data-text="O número de lote do Bic é diferente com o número de lote do banco de dados.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>12. DIVERGÊNCIA NA BASE CARTOGRÁFICA</h2>
+    <p>O lote cartografado de acordo com o mapa de referência está invadindo parte do logradouro.
+      <button class="copy-btn" data-text="O lote cartografado de acordo com o mapa de referência está invadindo parte do logradouro.">Copiar</button>
+    </p>
+    <p>O lote cartografado de acordo com o mapa de referência não corresponde com situação atual.
+      <button class="copy-btn" data-text="O lote cartografado de acordo com o mapa de referência não corresponde com situação atual.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Vincular</li>
+      <li>Preencher toda atividade extra</li>
+      <li>Fazer divergência</li>
+      <li>Aferir</li>
+      <li>Homologar</li>
+    </ul>
+
+    <h2>13. VERIFICAÇÃO IN LOCO</h2>
+    <p>Possível invasão por haver edificações residenciais em área do município.
+      <button class="copy-btn" data-text="Possível invasão por haver edificações residenciais em área do município.">Copiar</button>
+    </p>
+    <p>De acordo com as informações do mapa de referência/BCI, a área construída ultrapassa os limites do lote, ocasionando uma invasão.
+      <button class="copy-btn" data-text="De acordo com as informações do mapa de referência/BCI, a área construída ultrapassa os limites do lote, ocasionando uma invasão.">Copiar</button>
+    </p>
+    <p>A quantidade de registros ativos para o imóvel não é compatível com a quantidade de pavimentos identificado através da foto frontal.
+      <button class="copy-btn" data-text="A quantidade de registros ativos para o imóvel não é compatível com a quantidade de pavimentos identificado através da foto frontal.">Copiar</button>
+    </p>
+    <p>Não é possível identificar se há edificação no lote devido à presença de árvores.
+      <button class="copy-btn" data-text="Não é possível identificar se há edificação no lote devido à presença de árvores.">Copiar</button>
+    </p>
+    <p>Verificar as dimensões da edificação, pois devido à presença de árvores, não é possível identificá-la com precisão.
+      <button class="copy-btn" data-text="Verificar as dimensões da edificação, pois devido à presença de árvores, não é possível identificá-la com precisão.">Copiar</button>
+    </p>
+    <p>Verificar as dimensões da edificação, pois devido à presença de erro na ortofoto, não foi possível identificá-la com precisão.
+      <button class="copy-btn" data-text="Verificar as dimensões da edificação, pois devido à presença de erro na ortofoto, não foi possível identificá-la com precisão.">Copiar</button>
+    </p>
+    <p>Verificar as dimensões da edificação, pois devido à presença de sombra na ortofoto, não foi possível identificá-la com precisão.
+      <button class="copy-btn" data-text="Verificar as dimensões da edificação, pois devido à presença de sombra na ortofoto, não foi possível identificá-la com precisão.">Copiar</button>
+    </p>
+    <p>Não foi possível delimitar o lote com precisão, pois não constam informações nos mapas de referência.
+      <button class="copy-btn" data-text="Não foi possível delimitar o lote com precisão, pois não constam informações nos mapas de referência.">Copiar</button>
+    </p>
+    <p>Não foi possível delimitar os lotes com precisão, pois de acordo com o mapa de referência/BIC não correspondem com a situação atual.
+      <button class="copy-btn" data-text="Não foi possível delimitar os lotes com precisão, pois de acordo com o mapa de referência/BIC não correspondem com a situação atual.">Copiar</button>
+    </p>
+<p><strong>➤ No vincular cadastro</strong><br>
+    <ul>
+      <li>Preencher atividade extra do lote (Meio-fio, Calçada, Muro, Posição do Imóvel, Topografia, Possui Pavimentação, Tipo de Pavimentação, Poste de Iluminação Pública, Possui Árvore)</li>
+      <li>Fazer divergência</li>
+      <li>Não selecionar ID da construção</li>
+      <li>Não aferir</li>
+      <li>Não homologar</li>
+    </ul>
+
+    <h2>14. Imóvel Não Mapeado / Não Localizado</h2>
+    <p>Não foi possível identificar o lote devido a falta de informações no mapa de referência.
+      <button class="copy-btn" data-text="Não foi possível identificar o lote devido a falta de informações no mapa de referência.">Copiar</button>
+    </p>
+    <p>Não possui cadastro para o lote A ou SR no banco de dados. CCI de referência do lote vinculado mais próximo.
+      <button class="copy-btn" data-text="Não possui cadastro para o lote A ou SR no banco de dados. CCI de referência do lote vinculado mais próximo.">Copiar</button>
+    </p>
+
+  </div> <!-- .container-inner -->
+</div> <!-- #divergencias-container -->
+
+<!-- SCRIPTS: conversor (exatamente como no arquivo de referência) e cópia -->
 <script>
-function copyText(btn){
-  const text = btn.parentElement.textContent.replace('Copiar','').trim();
-  navigator.clipboard.writeText(text).then(()=>{
-    btn.classList.add('copied');
-    btn.textContent='Copiado!';
-    setTimeout(()=>{
-      btn.classList.remove('copied');
-      btn.textContent='Copiar';
-    },1800);
-  });
+/* Conversor - código idêntico ao do Ituiutaba */
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+const pasteBtn = document.getElementById('pasteBtn');
+const copyBtn = document.getElementById('copyBtn');
+const clearBtn = document.getElementById('clearBtn');
+const status = document.getElementById('status');
+const numRe = /-?\d+[.,]\d+/g;
+
+function normalizeDecimalSeparator(s) {
+  return s.trim().replace(/,/g, '.');
 }
-</script>
 
-</body>
-</html>
-
-
-  <!-- Botão flutuante CC -->
-  <button id="floatCC">CC</button>
-
-  <script>
-    const numRe = /-?\d+[.,]\d+/g;
-
-    function normalizeDecimalSeparator(s) {
-      return s.trim().replace(',', '.');
-    }
-
-    function convertText(text) {
-      if (!text) return '';
-      const matches = text.match(numRe) || [];
-      if (matches.length < 2) return '';
-      return normalizeDecimalSeparator(matches[0]) + ' ' + normalizeDecimalSeparator(matches[1]);
-    }
-
-    async function handleCC() {
-      const btn = document.getElementById('floatCC');
-      btn.style.background = '#2563eb'; // Azul padrão
-
-      try {
-        const text = await navigator.clipboard.readText();
-        const converted = convertText(text);
-
-        if (!converted) {
-          btn.style.background = '#dc2626'; // Vermelho (erro)
-          setTimeout(() => (btn.style.background = '#2563eb'), 1500);
-          return;
-        }
-
-        await navigator.clipboard.writeText(converted);
-        btn.style.background = '#16a34a'; // Verde (sucesso)
-        setTimeout(() => (btn.style.background = '#2563eb'), 1500);
-      } catch (e) {
-        btn.style.background = '#dc2626'; // Vermelho (erro)
-        setTimeout(() => (btn.style.background = '#2563eb'), 1500);
+function convertText(text) {
+  if (!text || !text.trim()) return '';
+  const allMatches = text.match(numRe) || [];
+  if (allMatches.length === 2) {
+    return normalizeDecimalSeparator(allMatches[0]) + ' ' + normalizeDecimalSeparator(allMatches[1]);
+  }
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const outLines = [];
+  for (const line of lines) {
+    const matches = line.match(numRe) || [];
+    if (matches.length >= 2) {
+      outLines.push(normalizeDecimalSeparator(matches[0]) + ' ' + normalizeDecimalSeparator(matches[1]));
+    } else if (matches.length === 1) {
+      const idx = allMatches.indexOf(matches[0]);
+      if (idx !== -1 && allMatches[idx+1]) {
+        outLines.push(normalizeDecimalSeparator(matches[0]) + ' ' + normalizeDecimalSeparator(allMatches[idx+1]));
       }
     }
+  }
+  return outLines.join('\n');
+}
 
-    document.getElementById('floatCC').addEventListener('click', handleCC);
-  </script>
+function doConvert(showStatus=true){
+  try{
+    const txt = input.value || '';
+    const res = convertText(txt);
+    output.textContent = res;
+    if (showStatus) {
+      status.textContent = res ? 'Conversão concluída.' : 'Nenhuma coordenada detectada.';
+    }
+    adjustBelowSpace();
+  }catch(err){
+    console.error(err);
+    status.textContent = 'Erro ao converter.';
+  }
+}
+
+pasteBtn.addEventListener('click', async ()=>{
+  try{
+    const t = await navigator.clipboard.readText();
+    input.value = t;
+    doConvert();
+    status.textContent = 'Conteúdo colado e convertido.';
+  }catch(e){
+    status.textContent = 'Não foi possível acessar a área de transferência.';
+  }
+});
+
+copyBtn.addEventListener('click', async ()=>{
+  try{
+    const txt = output.textContent || '';
+    if (!txt) {
+      status.textContent = 'Nada para copiar.';
+      return;
+    }
+    await navigator.clipboard.writeText(txt);
+    status.textContent = 'Resultado copiado.';
+  }catch(e){
+    status.textContent = 'Erro ao copiar.';
+  }
+});
+
+clearBtn.addEventListener('click', ()=>{
+  input.value = '';
+  output.textContent = '';
+  status.textContent = 'Limpo.';
+  adjustBelowSpace();
+});
+
+input.addEventListener('input', ()=> doConvert(false));
+
+function adjustBelowSpace(){
+  const conv = document.getElementById('conversor-container');
+  const below = document.getElementById('below-space');
+  if(!conv || !below) return;
+  below.style.marginTop = (conv.offsetHeight + 12) + 'px';
+}
+window.addEventListener('load', adjustBelowSpace);
+window.addEventListener('resize', adjustBelowSpace);
+setInterval(adjustBelowSpace, 700);
+
+/* Script de cópia para botões "Copiar" (idem ao modelo) */
+(function(){
+  function flash(btn){
+    const old = btn.innerText;
+    btn.innerText = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.innerText = old;btn.classList.remove('copied');},1200);
+  }
+  document.addEventListener('click', e=>{
+    if(!e.target.classList.contains('copy-btn')) return;
+    const txt = e.target.getAttribute('data-text');
+    if(!txt) return;
+    navigator.clipboard.writeText(txt).then(()=>flash(e.target))
+      .catch(()=>{
+        const ta=document.createElement('textarea');
+        ta.value=txt;
+        document.body.appendChild(ta);
+        ta.select();
+        try{document.execCommand('copy');flash(e.target);}catch(err){alert('Não foi possível copiar automaticamente.');}
+        document.body.removeChild(ta);
+      });
+  });
+})();
+</script>
+
 </body>
 </html>
